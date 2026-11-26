@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://escenas/DataBit.tscn" id="6_bit"]
 [ext_resource type="Material" path="res://materiales/mat_pista.tres" id="7_pista"]
 [ext_resource type="Material" path="res://materiales/mat_carril.tres" id="8_carril"]
-[ext_resource type="Material" path="res://materiales/mat_cuadricula.tres" id="9_cuadricula"]
+[ext_resource type="Material" path="res://materiales/mat_columna.tres" id="9_columna"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_suelo"]
 size = Vector3(15, 1, 25)
@@ -16,14 +16,14 @@ size = Vector3(15, 1, 25)
 [sub_resource type="BoxShape3D" id="BoxShape_suelo"]
 size = Vector3(15, 1, 25)
 
-[sub_resource type="BoxMesh" id="BoxMesh_linea"]
-size = Vector3(0.08, 0.02, 24)
-
 [sub_resource type="BoxMesh" id="BoxMesh_riel"]
-size = Vector3(0.16, 0.18, 25)
+size = Vector3(0.14, 0.16, 25)
 
-[sub_resource type="BoxMesh" id="BoxMesh_transversal"]
-size = Vector3(15, 0.02, 0.08)
+[sub_resource type="BoxMesh" id="BoxMesh_columna"]
+size = Vector3(0.1, 9.0, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dintel"]
+size = Vector3(22.2, 0.1, 0.1)
 
 [node name="BloquePista" type="Node3D"]
 script = ExtResource("1_script")
@@ -42,16 +42,6 @@ material_override = ExtResource("7_pista")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Suelo"]
 shape = SubResource("BoxShape_suelo")
 
-[node name="LineaIzquierda" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.51, 0)
-mesh = SubResource("BoxMesh_linea")
-material_override = ExtResource("8_carril")
-
-[node name="LineaDerecha" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.51, 0)
-mesh = SubResource("BoxMesh_linea")
-material_override = ExtResource("8_carril")
-
 [node name="RielIzquierdo" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.55, 0.6, 0)
 mesh = SubResource("BoxMesh_riel")
@@ -62,22 +52,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.55, 0.6, 0)
 mesh = SubResource("BoxMesh_riel")
 material_override = ExtResource("8_carril")
 
-[node name="Cuadricula1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, -5)
-mesh = SubResource("BoxMesh_transversal")
-material_override = ExtResource("9_cuadricula")
+[node name="ColumnaIzquierda" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.0, 4.5, -12.5)
+mesh = SubResource("BoxMesh_columna")
+material_override = ExtResource("9_columna")
 
-[node name="Cuadricula2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, -11)
-mesh = SubResource("BoxMesh_transversal")
-material_override = ExtResource("9_cuadricula")
+[node name="ColumnaDerecha" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 4.5, -12.5)
+mesh = SubResource("BoxMesh_columna")
+material_override = ExtResource("9_columna")
 
-[node name="Cuadricula3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, -17)
-mesh = SubResource("BoxMesh_transversal")
-material_override = ExtResource("9_cuadricula")
-
-[node name="Cuadricula4" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, -23)
-mesh = SubResource("BoxMesh_transversal")
-material_override = ExtResource("9_cuadricula")
+[node name="Dintel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.05, -12.5)
+mesh = SubResource("BoxMesh_dintel")
+material_override = ExtResource("9_columna")

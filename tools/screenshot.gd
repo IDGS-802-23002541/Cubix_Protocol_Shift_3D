@@ -37,6 +37,20 @@ func _capturar() -> void:
 			await process_frame
 	await _shot(dir, "03_obstaculos.png")
 
+	# Barra de fase a punto de agotarse
+	jugador.set_phase(1)
+	jugador.phase_time_left = 0.9
+	for i in 3:
+		await process_frame
+	await _shot(dir, "06_fase_por_agotarse.png")
+
+	# Barra de recarga tras expirar
+	jugador.phase_time_left = 0.01
+	jugador._procesar_temporizador_fase(0.1)
+	for i in 2:
+		await process_frame
+	await _shot(dir, "07_fase_recarga.png")
+
 	paused = false
 	gm.current_level = 4
 	change_scene_to_file("res://escenas/Nivel.tscn")

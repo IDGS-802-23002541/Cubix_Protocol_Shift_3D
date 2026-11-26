@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://escenas/CU206.tscn" id="1_cu"]
 [ext_resource type="PackedScene" path="res://escenas/BloquePista.tscn" id="2_bloque"]
@@ -7,10 +7,22 @@
 [ext_resource type="PackedScene" path="res://escenas/OverlayUI.tscn" id="5_overlay"]
 [ext_resource type="Script" path="res://escenas/track_manager.gd" id="6_track"]
 [ext_resource type="Script" path="res://escenas/nivel.gd" id="7_nivel"]
+[ext_resource type="Shader" path="res://shaders/tron_cielo.gdshader" id="8_cielo"]
+
+[sub_resource type="ShaderMaterial" id="SkyMat_nivel"]
+shader = ExtResource("8_cielo")
+shader_parameter/color_cenit = Color(0.004, 0.008, 0.02, 1)
+shader_parameter/color_horizonte = Color(0, 0.08, 0.15, 1)
+shader_parameter/color_bruma = Color(0, 0.55, 0.8, 1)
+shader_parameter/intensidad = 1.0
+
+[sub_resource type="Sky" id="Sky_nivel"]
+sky_material = SubResource("SkyMat_nivel")
 
 [sub_resource type="Environment" id="Env_nivel"]
-background_mode = 1
-background_color = Color(0.012, 0.02, 0.05, 1)
+background_mode = 2
+sky = SubResource("Sky_nivel")
+background_energy_multiplier = 1.0
 ambient_light_source = 2
 ambient_light_color = Color(0.12, 0.2, 0.35, 1)
 ambient_light_energy = 0.6

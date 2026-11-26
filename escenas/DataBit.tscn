@@ -1,12 +1,7 @@
-[gd_scene format=3 uid="uid://fpbmvot065c8"]
+[gd_scene load_steps=5 format=3 uid="uid://fpbmvot065c8"]
 
 [ext_resource type="Script" uid="uid://d3fyfcrd3lvv0" path="res://escenas/data_bit.gd" id="1_xm7ub"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h1dit"]
-albedo_color = Color(0, 0.55, 0.75, 1)
-emission_enabled = true
-emission = Color(0, 0.9, 1, 1)
-emission_energy_multiplier = 1.3
+[ext_resource type="Material" path="res://materiales/mat_bit.tres" id="2_bit"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_i5bll"]
 radius = 0.34
@@ -20,9 +15,8 @@ collision_layer = 8
 script = ExtResource("1_xm7ub")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=968970436]
-material_override = SubResource("StandardMaterial3D_h1dit")
+material_override = ExtResource("2_bit")
 mesh = SubResource("SphereMesh_i5bll")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1756531950]
 shape = SubResource("SphereShape3D_h1dit")
-

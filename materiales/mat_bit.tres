@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/tron_bit.gdshader" id="1_bit"]
+
+[resource]
+shader = ExtResource("1_bit")
+shader_parameter/color = Color(0, 0.85, 1, 1)
+shader_parameter/intensidad = 1.5

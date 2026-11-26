@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cjohunpi7o8wd"]
+[gd_scene load_steps=12 format=3 uid="uid://cjohunpi7o8wd"]
 
 [ext_resource type="Script" uid="uid://debw786cm6epv" path="res://escenas/cu206_movimiento.gd" id="1_ajud3"]
 [ext_resource type="Material" uid="uid://dmop26lvfngvg" path="res://materiales/mat_normal.tres" id="2_8khb7"]
@@ -6,10 +6,24 @@
 [ext_resource type="Material" uid="uid://q2ib0l8knqhb" path="res://materiales/mat_stdout.tres" id="4_jeoxs"]
 [ext_resource type="Material" uid="uid://dygvxncnffggs" path="res://materiales/mat_stderr.tres" id="5_n4mv5"]
 [ext_resource type="PackedScene" uid="uid://c1mjm530w4x1x" path="res://escenas/HUD.tscn" id="6_m1gkt"]
+[ext_resource type="Material" path="res://materiales/mat_estela.tres" id="7_estela"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_yjwvb"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_yjwvb"]
+
+[sub_resource type="ParticleProcessMaterial" id="PPM_estela"]
+direction = Vector3(0, 0, 1)
+spread = 12.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_estela"]
+material = ExtResource("7_estela")
+size = Vector3(0.08, 0.08, 0.4)
 
 [node name="CU-206" type="Node3D" unique_id=218296860]
 
@@ -30,3 +44,13 @@ shape = SubResource("BoxShape3D_yjwvb")
 transform = Transform3D(1, 0, 0, 0, 0.9702957, 0.2419219, 0, -0.2419219, 0.9702957, 0, 5.2, 10.5)
 
 [node name="HUD" parent="CharacterBody3D" unique_id=587709777 instance=ExtResource("6_m1gkt")]
+
+[node name="Estela" type="GPUParticles3D" parent="CharacterBody3D" unique_id=1978746231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.9)
+emitting = true
+amount = 30
+lifetime = 0.6
+local_coords = false
+visibility_aabb = AABB(-6, -6, -14, 12, 12, 24)
+process_material = SubResource("PPM_estela")
+draw_pass_1 = SubResource("BoxMesh_estela")
