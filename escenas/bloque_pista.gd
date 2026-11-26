@@ -1,43 +1,55 @@
 # Nombre archivo: bloque_pista
-# Versión: v1.1
-# Descripción: Generación obstáculos aleatorios pista
+# Versión: v2.0
+# Descripción: Construye un bloque de pista a partir de un patrón de obstáculos
 # Autor: Aideé Vanessa Casillas Tapia
 
 extends Node3D
 
-# Referencias a las escenas de los obstáculos pre-creados
 @export var pared_verde_scene: PackedScene
+@export var pared_magenta_scene: PackedScene
+@export var pared_naranja_scene: PackedScene
 @export var piramide_scene: PackedScene
-@export var databit_scene: PackedScene 
+@export var databit_scene: PackedScene
 
-@onready var spawn_points: Array[Node3D] = [$PuntoIzq, $PuntoCentro, $PuntoDr]
+const CARRIL_X := 4.5
+
+var _piezas: Array = []
+
+## Debe llamarse ANTES de add_child() para que _ready construya el patrón correcto.
+func configurar(piezas: Array) -> void:
+	_piezas = piezas
 
 func _ready() -> void:
-	#Pinta el obstáculo en un punto aleatorio
-	spawn_random_obstacle()
-	spawn_obstacles_and_collectibles()
+	_construir()
 
-func spawn_obstacles_and_collectibles() -> void:
-	# 1. Instanciar un coleccionable aleatorio en uno de los carriles
-	if databit_scene:
-		var point_for_coin = spawn_points[randi() % spawn_points.size()]
-		var coin = databit_scene.instantiate() as Node3D
-		point_for_coin.add_child(coin)
+func _construir() -> void:
+	for pieza in _piezas:
+		if not (pieza is Dictionary):
+			continue
+		var tipo := String(pieza.get("tipo", ""))
+		var carril := int(pieza.get("carril", 1))
+		var z := float(pieza.get("z", -12.0))
+		if carril == Patrones.CARRIL_ALEATORIO:
+			carril = randi() % 3
+		var x := (carril - 1) * CARRIL_X
 
-func spawn_random_obstacle() -> void:
-	# Elección aleatoria de carril (0: Izquierda, 1: Centro, 2: Derecha)
-	var random_index = randi() % spawn_points.size()
-	var selected_point = spawn_points[random_index]
+		match tipo:
+			"piramide":
+				_instanciar(piramide_scene, Vector3(x, 1.0, z))
+			"moneda":
+				_instanciar(databit_scene, Vector3(x, 1.25, z))
+			"muro_verde":
+				_instanciar(pared_verde_scene, Vector3(0.0, 3.5, z))
+			"muro_magenta":
+				_instanciar(pared_magenta_scene, Vector3(0.0, 3.5, z))
+			"muro_naranja":
+				_instanciar(pared_naranja_scene, Vector3(0.0, 3.5, z))
 
-	# Elección aleatoria de obstáculo
-	var chance = randf()
-
-	if chance < 0.5 and pared_verde_scene:
-		# El Muro Verde se instancia en el centro exacto cubriendo los tres carriles
-		var muro = pared_verde_scene.instantiate() as Node3D
-		muro.position = Vector3(0, 2.5, -10) # Colocado a mitad de un bloque de 20m
-		add_child(muro)
-		
-	elif piramide_scene:
-		var piramide = piramide_scene.instantiate() as Node3D
-		selected_point.add_child(piramide)
+func _instanciar(escena: PackedScene, posicion: Vector3) -> void:
+	if escena == null:
+		return
+	var nodo := escena.instantiate() as Node3D
+	if nodo == null:
+		return
+	nodo.position = posicion
+	add_child(nodo)

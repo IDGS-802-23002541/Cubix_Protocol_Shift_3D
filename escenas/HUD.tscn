@@ -1,46 +1,6 @@
 [gd_scene format=3 uid="uid://c1mjm530w4x1x"]
 
-[ext_resource type="Script" uid="uid://i18bwrgsyuwj" path="res://escenas/hud.gd" id="1_adsit"]
+[ext_resource type="Script" path="res://escenas/hud.gd" id="1_hud"]
 
-[node name="CanvasLayer" type="CanvasLayer" unique_id=587709777]
-script = ExtResource("1_adsit")
-
-[node name="UIBase" type="Control" parent="." unique_id=41105750]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="LabelFase" type="Label" parent="UIBase" unique_id=375775680]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 609.0
-offset_right = 265.0
-offset_bottom = 643.0
-theme_override_font_sizes/font_size = 24
-text = "FASE: NORMAL [AZUL]"
-
-[node name="LabelEstado" type="Label" parent="UIBase" unique_id=1094652365]
-layout_mode = 0
-offset_left = 6.0
-offset_top = 4.0
-offset_right = 104.0
-offset_bottom = 27.0
-text = "SISTEMA: OK"
-
-[node name="LabelPuntaje" type="Label" parent="UIBase" unique_id=227326986]
-layout_mode = 0
-offset_left = 972.0
-offset_top = 7.0
-offset_right = 1150.0
-offset_bottom = 52.0
-theme_override_font_sizes/font_size = 26
-text = "PUNTOS: 0"
-
-[node name="LabelVidas" type="Label" parent="UIBase" unique_id=1673139337]
-layout_mode = 0
-offset_left = 6.0
-offset_top = 33.0
-offset_right = 70.0
-offset_bottom = 56.0
-text = "VIDAS: 3"
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")

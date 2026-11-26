@@ -1,20 +1,48 @@
 # Nombre archivo: muro_purga
-# Versión: v1.0
-# Descripción: Movimiento y colisión muro de purga
+# Versión: v2.0
+# Descripción: Persecución del Virus T con ajuste de velocidad (rubber banding)
 # Autor: Aideé Vanessa Casillas Tapia
 
 extends Area3D
 
-# Velocidad ligeramente inferior al avance normal de CU-206
-@export var purge_speed: float = 10.5
+@export var player: Node3D
+@export var ventaja: float = 2.5
+@export var separacion_inicial: float = 12.0
+@export var separacion_max: float = 26.0
+@export var velocidad_max: float = 34.0
+
+var activo: bool = false
+var _disparada: bool = false
+
+func setup(jugador: Node3D, ventaja_metros: float) -> void:
+	player = jugador
+	ventaja = ventaja_metros
+	if is_instance_valid(player):
+		global_position = Vector3(0.0, 0.0, player.global_position.z + separacion_inicial)
+	visible = true
+	activo = true
+	_disparada = false
 
 func _physics_process(delta: float) -> void:
-	# El muro avanza constantemente en el eje -Z (persiguiendo al jugador)
-	global_position.z -= purge_speed * delta
+	if not activo or not is_instance_valid(player):
+		return
 
-# Conecta la señal body_entered desde la pestaña "Nodos"
+	var separacion := global_position.z - player.global_position.z
+	var velocidad: float = player.forward_speed + ventaja
+	if separacion > separacion_max:
+		velocidad = velocidad_max
+
+	global_position.z -= velocidad * delta
+
+	# Nunca debe quedar demasiado cerca por delante del jugador
+	if separacion < -2.0:
+		global_position.z = player.global_position.z - 2.0
+
 func _on_body_entered(body: Node3D) -> void:
-	if body.has_method("set_phase"):
-		print("¡CU-206 fue alcanzado por la Purga del Virus T!")
-		# Diferido: no se puede recargar la escena durante el callback de física
-		get_tree().call_deferred("reload_current_scene") # Reinicia el nivel
+	if not activo or _disparada:
+		return
+	if not body.has_method("recibir_purga"):
+		return
+	_disparada = true
+	activo = false
+	body.recibir_purga()

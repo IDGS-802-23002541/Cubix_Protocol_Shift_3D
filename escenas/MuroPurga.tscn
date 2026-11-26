@@ -1,27 +1,37 @@
-[gd_scene format=3 uid="uid://dlws0ywqil0f4"]
+[gd_scene load_steps=6 format=3 uid="uid://dlws0ywqil0f4"]
 
-[ext_resource type="Material" uid="uid://dygvxncnffggs" path="res://materiales/mat_stderr.tres" id="1_2lnyp"]
-[ext_resource type="Script" uid="uid://dhwjyp3grnpu8" path="res://escenas/muro_purga.gd" id="1_2r58r"]
+[ext_resource type="Material" path="res://materiales/mat_purga.tres" id="1_mat"]
+[ext_resource type="Script" path="res://escenas/muro_purga.gd" id="2_script"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_yjwvb"]
-size = Vector3(30, 15, 1)
+[sub_resource type="BoxMesh" id="BoxMesh_placa"]
+size = Vector3(30, 0.8, 10)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_yjwvb"]
-size = Vector3(30, 15, 1)
+[sub_resource type="BoxMesh" id="BoxMesh_frente"]
+size = Vector3(30, 1.4, 0.6)
 
-[node name="MuroPurga" type="Area3D" unique_id=192116]
+[sub_resource type="BoxShape3D" id="BoxShape_purga"]
+size = Vector3(30, 1.8, 10)
+
+[node name="MuroPurga" type="Area3D"]
 collision_layer = 0
-script = ExtResource("1_2r58r")
+script = ExtResource("2_script")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=59503997]
-mesh = SubResource("BoxMesh_yjwvb")
-surface_material_override/0 = ExtResource("1_2lnyp")
+[node name="Placa" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 5)
+mesh = SubResource("BoxMesh_placa")
+material_override = ExtResource("1_mat")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1742005922]
-shape = SubResource("BoxShape3D_yjwvb")
+[node name="Frente" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("BoxMesh_frente")
+material_override = ExtResource("1_mat")
 
-[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=214685640]
-light_color = Color(1, 0.33333334, 0, 1)
-omni_range = 20.0
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 5)
+shape = SubResource("BoxShape_purga")
 
-[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[node name="OmniLight3D" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 3)
+light_color = Color(1, 0.28, 0.05, 1)
+light_energy = 2.5
+omni_range = 26.0

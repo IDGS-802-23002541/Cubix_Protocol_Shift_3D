@@ -1,0 +1,22 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://escenas/muro_fase.gd" id="1_mf"]
+[ext_resource type="Material" path="res://materiales/mat_stderr.tres" id="2_mat"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_muro"]
+size = Vector3(14, 6, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_muro"]
+size = Vector3(14, 6, 0.5)
+
+[node name="MuroNaranja" type="StaticBody3D"]
+collision_layer = 8
+script = ExtResource("1_mf")
+capa = 4
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_muro")
+surface_material_override/0 = ExtResource("2_mat")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape_muro")

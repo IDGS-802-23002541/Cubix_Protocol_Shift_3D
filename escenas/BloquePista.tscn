@@ -1,35 +1,83 @@
-[gd_scene format=3 uid="uid://55ag5vjkm3k1"]
+[gd_scene load_steps=15 format=3 uid="uid://55ag5vjkm3k1"]
 
-[ext_resource type="Script" uid="uid://2drymlk00lej" path="res://escenas/bloque_pista.gd" id="1_u4347"]
-[ext_resource type="PackedScene" uid="uid://dowr7bhqwnvvw" path="res://escenas/MuroVerde.tscn" id="2_62wci"]
-[ext_resource type="PackedScene" uid="uid://1l1c3moh571o" path="res://escenas/GlitchPyramid.tscn" id="2_pmfpd"]
-[ext_resource type="PackedScene" uid="uid://fpbmvot065c8" path="res://escenas/DataBit.tscn" id="4_tpq44"]
+[ext_resource type="Script" path="res://escenas/bloque_pista.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://escenas/MuroVerde.tscn" id="2_verde"]
+[ext_resource type="PackedScene" path="res://escenas/MuroMagenta.tscn" id="3_magenta"]
+[ext_resource type="PackedScene" path="res://escenas/MuroNaranja.tscn" id="4_naranja"]
+[ext_resource type="PackedScene" path="res://escenas/GlitchPyramid.tscn" id="5_piramide"]
+[ext_resource type="PackedScene" path="res://escenas/DataBit.tscn" id="6_bit"]
+[ext_resource type="Material" path="res://materiales/mat_pista.tres" id="7_pista"]
+[ext_resource type="Material" path="res://materiales/mat_carril.tres" id="8_carril"]
+[ext_resource type="Material" path="res://materiales/mat_cuadricula.tres" id="9_cuadricula"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_yjwvb"]
+[sub_resource type="BoxMesh" id="BoxMesh_suelo"]
 size = Vector3(15, 1, 25)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_i5bll"]
+[sub_resource type="BoxShape3D" id="BoxShape_suelo"]
 size = Vector3(15, 1, 25)
 
-[node name="BloquePista" type="Node3D" unique_id=138514456]
-script = ExtResource("1_u4347")
-pared_verde_scene = ExtResource("2_62wci")
-piramide_scene = ExtResource("2_pmfpd")
-databit_scene = ExtResource("4_tpq44")
+[sub_resource type="BoxMesh" id="BoxMesh_linea"]
+size = Vector3(0.08, 0.02, 24)
 
-[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=169735762]
+[sub_resource type="BoxMesh" id="BoxMesh_riel"]
+size = Vector3(0.16, 0.18, 25)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=1059776584]
-mesh = SubResource("BoxMesh_yjwvb")
+[sub_resource type="BoxMesh" id="BoxMesh_transversal"]
+size = Vector3(15, 0.02, 0.08)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=76311018]
-shape = SubResource("BoxShape3D_i5bll")
+[node name="BloquePista" type="Node3D"]
+script = ExtResource("1_script")
+pared_verde_scene = ExtResource("2_verde")
+pared_magenta_scene = ExtResource("3_magenta")
+pared_naranja_scene = ExtResource("4_naranja")
+piramide_scene = ExtResource("5_piramide")
+databit_scene = ExtResource("6_bit")
 
-[node name="PuntoIzq" type="Marker3D" parent="." unique_id=769397169]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1, -10)
+[node name="Suelo" type="StaticBody3D" parent="."]
 
-[node name="PuntoCentro" type="Marker3D" parent="." unique_id=625219962]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -10)
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Suelo"]
+mesh = SubResource("BoxMesh_suelo")
+material_override = ExtResource("7_pista")
 
-[node name="PuntoDr" type="Marker3D" parent="." unique_id=220068014]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1, -10)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Suelo"]
+shape = SubResource("BoxShape_suelo")
+
+[node name="LineaIzquierda" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.51, 0)
+mesh = SubResource("BoxMesh_linea")
+material_override = ExtResource("8_carril")
+
+[node name="LineaDerecha" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.51, 0)
+mesh = SubResource("BoxMesh_linea")
+material_override = ExtResource("8_carril")
+
+[node name="RielIzquierdo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.55, 0.6, 0)
+mesh = SubResource("BoxMesh_riel")
+material_override = ExtResource("8_carril")
+
+[node name="RielDerecho" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.55, 0.6, 0)
+mesh = SubResource("BoxMesh_riel")
+material_override = ExtResource("8_carril")
+
+[node name="Cuadricula1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, -5)
+mesh = SubResource("BoxMesh_transversal")
+material_override = ExtResource("9_cuadricula")
+
+[node name="Cuadricula2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, -11)
+mesh = SubResource("BoxMesh_transversal")
+material_override = ExtResource("9_cuadricula")
+
+[node name="Cuadricula3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, -17)
+mesh = SubResource("BoxMesh_transversal")
+material_override = ExtResource("9_cuadricula")
+
+[node name="Cuadricula4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, -23)
+mesh = SubResource("BoxMesh_transversal")
+material_override = ExtResource("9_cuadricula")

@@ -1,135 +1,183 @@
 # Nombre archivo: track_manager
-# Versión: v3.2 (Generación infinita corregida)
-# Descripción: Gestor de pista infinita estable para runner
+# Versión: v4.0
+# Descripción: Pista finita por nivel, generada por patrones y con meta final
 # Autor: Aideé Vanessa Casillas Tapia
 
 extends Node3D
 
-@export var block_scene: PackedScene      # Asigna BloquePista.tscn en el Inspector
-@export var player: Node3D                # Debe apuntar al CharacterBody3D que se mueve (CU-206/CharacterBody3D)
-@export var block_length: float = 25.0    # Longitud exacta de cada bloque (25 metros)
-@export var spawn_distance_ahead: float = 300.0 # Distancia a mantener construida por delante
-@export var max_blocks: int = 20          # Límite de bloques en memoria
+signal nivel_terminado()
 
+@export var block_scene: PackedScene
+@export var meta_scene: PackedScene
+@export var player: Node3D
+@export var block_length: float = 25.0
+@export var spawn_distance_ahead: float = 220.0
+@export var max_blocks: int = 28
+
+var data: LevelData
 var active_blocks: Array[Node3D] = []
+
+var _generados: int = 0
+var _objetivo: int = 0
+var _ultimo_muro: int = -99
+var _meta: Node3D
+var _activo: bool = false
+var _faltantes: Array[String] = []
+var _proximo_obligatorio: int = 3
 
 func _ready() -> void:
 	_resolve_player()
 
-	# Si ya hay bloques colocados en la escena de forma manual al iniciar, los detectamos
-	for child in get_children():
-		if child is Node3D and (child.name.begins_with("Bloque") or _is_block_scene(child)):
-			active_blocks.append(child)
-
-	if active_blocks.is_empty():
-		# Generamos pista inicial suficiente para cubrir toda la distancia por delante
-		var blocks_needed := int(ceil(spawn_distance_ahead / block_length)) + 1
-		for i in range(blocks_needed):
-			spawn_initial_block(-i * block_length)
-	else:
-		# Ordenar los bloques existentes por su posición Z (de atrás hacia adelante)
-		active_blocks.sort_custom(func(a, b): return a.global_position.z < b.global_position.z)
-		_ensure_track_ahead()
-
-	# Evitamos liberar bloques que todavía deben existir por delante del jugador
-	var min_blocks := int(ceil(spawn_distance_ahead / block_length)) + 3
-	if max_blocks < min_blocks:
-		max_blocks = min_blocks
-
-func _is_block_scene(node: Node) -> bool:
-	return block_scene != null and node.scene_file_path == block_scene.resource_path
-
 func _resolve_player() -> void:
 	if is_instance_valid(player):
 		return
-
-	# 1) Por grupo (robusto ante cambios de jerarquía)
 	player = get_tree().get_first_node_in_group("player") as Node3D
-
-	# 2) Por ruta directa al cuerpo del jugador
 	if not is_instance_valid(player):
-		player = get_node_or_null("../CU-206/CharacterBody3D") as Node3D
-
-	# 3) Último recurso: el nodo contenedor
+		player = get_node_or_null("../CU206/CharacterBody3D") as Node3D
 	if not is_instance_valid(player):
-		player = get_node_or_null("../CU-206") as Node3D
+		push_warning("TrackManager: no se encontró el jugador.")
 
-	if not is_instance_valid(player):
-		push_warning("TrackManager: no se encontró el jugador. La pista no se generará.")
+func setup(level: LevelData) -> void:
+	data = level
+	_objetivo = int(ceil(data.longitud_m / block_length)) + 1
+	_generados = 0
+	_ultimo_muro = -99
+	_activo = true
+	_preparar_muros_obligatorios()
+	_resolver_bloques_iniciales()
+	_rellenar()
+	_crear_meta_si_corresponde()
+
+func _preparar_muros_obligatorios() -> void:
+	_faltantes.clear()
+	if data.fases_activas >= 2:
+		_faltantes.append("muro_verde")
+		_faltantes.append("muro_verde")
+	if data.fases_activas >= 3:
+		_faltantes.append("muro_magenta")
+	if data.fases_activas >= 4:
+		_faltantes.append("muro_naranja")
+	_proximo_obligatorio = 3
 
 func _physics_process(_delta: float) -> void:
-	if not is_instance_valid(player):
+	if not _activo or not is_instance_valid(player):
 		return
-	_ensure_track_ahead()
+	_rellenar()
+	_limpiar()
 
-func _ensure_track_ahead() -> void:
-	if not block_scene or active_blocks.is_empty():
+func _resolver_bloques_iniciales() -> void:
+	for hijo in get_children():
+		if hijo is Node3D and hijo.name.begins_with("Bloque"):
+			active_blocks.append(hijo)
+
+func _rellenar() -> void:
+	if not _activo or not is_instance_valid(player):
 		return
 
-	var furthest := _get_furthest_block()
-	if furthest == null:
+	var furthest := _bloque_mas_lejano()
+	while _generados < _objetivo:
+		var distancia := 0.0
+		if furthest != null:
+			distancia = player.global_position.z - furthest.global_position.z
+		if _generados > 0 and distancia >= spawn_distance_ahead:
+			break
+		_crear_bloque(_generados)
+		_generados += 1
+		furthest = _bloque_mas_lejano()
+
+	_crear_meta_si_corresponde()
+
+func _crear_bloque(indice: int) -> void:
+	if block_scene == null:
 		return
+	var bloque := block_scene.instantiate() as Node3D
+	if bloque == null:
+		return
+	var piezas := _elegir_piezas(indice)
+	if bloque.has_method("configurar"):
+		bloque.configurar(piezas)
+	add_child(bloque)
+	bloque.global_position = Vector3(0.0, 0.0, -indice * block_length)
+	active_blocks.append(bloque)
 
-	# Distancia (positiva) de pista que aún queda por delante del jugador.
-	# Avanzamos hacia -Z, por eso es player.z - furthest.z.
-	var distance_ahead := player.global_position.z - furthest.global_position.z
+func _elegir_piezas(indice: int) -> Array:
+	if data == null:
+		return Patrones.descanso()
+	if indice < 2:
+		return Patrones.descanso()
 
-	# "while" por si hace falta crear más de un bloque en el mismo frame.
-	# El límite de iteraciones evita cualquier bucle infinito si algo falla.
-	var guard := 0
-	while distance_ahead < spawn_distance_ahead and guard < 32:
-		guard += 1
+	# Muros didácticos garantizados: cada nivel muestra al menos una vez
+	# cada tipo de muro que necesita, aunque el azar no lo genere.
+	if indice == _proximo_obligatorio and not _faltantes.is_empty():
+		var id: String = _faltantes.pop_front()
+		_proximo_obligatorio += 3
+		_ultimo_muro = indice
+		var obligatorio := Patrones.buscar(id)
+		if not obligatorio.is_empty():
+			return obligatorio.piezas
 
-		spawn_next_block()
+	if randf() > data.densidad:
+		return Patrones.descanso()
 
-		cleanup_old_blocks()
+	var candidatos: Array = []
+	for patron in Patrones.pool(data.fases_activas):
+		if Patrones.es_muro(patron) and indice - _ultimo_muro < 2:
+			continue
+		candidatos.append(patron)
 
-		furthest = _get_furthest_block()
-		if furthest == null:
+	if candidatos.is_empty():
+		return Patrones.descanso()
+
+	var total := 0.0
+	for patron in candidatos:
+		total += float(patron.peso)
+
+	var tiro := randf() * total
+	var elegido: Dictionary = candidatos[0]
+	for patron in candidatos:
+		tiro -= float(patron.peso)
+		if tiro <= 0.0:
+			elegido = patron
 			break
 
-		distance_ahead = player.global_position.z - furthest.global_position.z
+	if Patrones.es_muro(elegido):
+		_ultimo_muro = indice
+	return elegido.piezas
 
-func _get_furthest_block() -> Node3D:
-	# El bloque más adelantado es el de menor Z (avanzamos hacia -Z)
+func _crear_meta_si_corresponde() -> void:
+	if _meta != null or _generados < _objetivo or meta_scene == null:
+		return
+	_meta = meta_scene.instantiate() as Node3D
+	if _meta == null:
+		return
+	add_child(_meta)
+	_meta.global_position = Vector3(0.0, 0.0, -data.longitud_m)
+	if _meta.has_signal("alcanzada"):
+		_meta.alcanzada.connect(_on_meta_alcanzada)
+
+func _on_meta_alcanzada() -> void:
+	if not _activo:
+		return
+	_activo = false
+	nivel_terminado.emit()
+
+func _bloque_mas_lejano() -> Node3D:
 	var furthest: Node3D = null
-	for block in active_blocks:
-		if not is_instance_valid(block):
+	for bloque in active_blocks:
+		if not is_instance_valid(bloque):
 			continue
-		if furthest == null or block.global_position.z < furthest.global_position.z:
-			furthest = block
+		if furthest == null or bloque.global_position.z < furthest.global_position.z:
+			furthest = bloque
 	return furthest
 
-func spawn_initial_block(target_z: float) -> void:
-	if not block_scene: return
-	var new_block = block_scene.instantiate() as Node3D
-	add_child(new_block)
-	new_block.global_position = Vector3(0, 0, target_z)
-	active_blocks.append(new_block)
-
-func spawn_next_block() -> void:
-	if not block_scene: return
-
-	var furthest := _get_furthest_block()
-	if furthest == null: return
-
-	var new_block = block_scene.instantiate() as Node3D
-	add_child(new_block)
-
-	# Continuamos avanzando en -Z a partir del bloque más adelantado
-	var next_z = furthest.global_position.z - block_length
-
-	new_block.global_position = Vector3(0, 0, next_z)
-	active_blocks.append(new_block)
-
-func cleanup_old_blocks() -> void:
-	# Quitar referencias inválidas antes de contar
+func _limpiar() -> void:
 	for i in range(active_blocks.size() - 1, -1, -1):
 		if not is_instance_valid(active_blocks[i]):
 			active_blocks.remove_at(i)
-
-	# Eliminar bloques que ya quedaron muy atrás del jugador para liberar memoria
 	while active_blocks.size() > max_blocks:
-		var old_block = active_blocks.pop_front()
-		if is_instance_valid(old_block):
-			old_block.queue_free()
+		var viejo: Node3D = active_blocks.pop_front()
+		if is_instance_valid(viejo):
+			viejo.queue_free()
+
+func detener() -> void:
+	_activo = false

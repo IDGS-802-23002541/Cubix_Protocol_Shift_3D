@@ -1,0 +1,182 @@
+extends SceneTree
+
+var _fallos: Array[String] = []
+var _total: int = 0
+var _gm
+
+func _init() -> void:
+	_ejecutar.call_deferred()
+
+func _ok(condicion: bool, descripcion: String) -> void:
+	_total += 1
+	if condicion:
+		print("  OK    ", descripcion)
+	else:
+		_fallos.append(descripcion)
+		print("  FALLO ", descripcion)
+
+func _esperar(n: int) -> void:
+	for i in n:
+		await process_frame
+
+func _ejecutar() -> void:
+	print("=== SMOKE TEST · FIX PROTOCOL ===")
+
+	_gm = root.get_node_or_null("GameManager")
+	if _gm == null:
+		print("FALLO: GameManager no disponible")
+		quit(1)
+		return
+
+	var vigilante := create_timer(40.0)
+	vigilante.timeout.connect(_on_timeout)
+
+	# --- Nivel 1 ---------------------------------------------------------
+	_gm.current_level = 1
+	paused = false
+	change_scene_to_file("res://escenas/Nivel.tscn")
+	await _esperar(4)
+
+	var nivel = current_scene
+	_ok(nivel != null, "Nivel.tscn carga")
+	if nivel == null:
+		_finalizar()
+		return
+
+	var jugador = nivel.get_node_or_null("CU206/CharacterBody3D")
+	var track = nivel.get_node_or_null("TrackManager")
+	var overlay = nivel.get_node_or_null("OverlayUI")
+	var purga = nivel.get_node_or_null("MuroPurga")
+
+	_ok(jugador != null, "CU-206 existe")
+	_ok(nivel.data != null and int(nivel.data.id) == 1, "LevelData del sector 1 cargada")
+	_ok(paused, "El juego arranca en pausa sobre el tutorial")
+	_ok(overlay != null and overlay.visible, "Overlay de inicio visible")
+
+	# Flujo de inicio y pausa
+	overlay._on_principal()
+	_ok(not paused, "INICIAR SECTOR reanuda el árbol")
+	_ok(overlay._juego_activo, "El juego queda activo para responder a ESC")
+	overlay.mostrar_pausa()
+	_ok(paused, "La pausa detiene el árbol")
+	overlay._on_principal()
+	_ok(not paused, "REANUDAR devuelve el control")
+	paused = true
+	_ok(track != null and track.active_blocks.size() >= 8, "Pista inicial generada (%d bloques)" % (track.active_blocks.size() if track else 0))
+	_ok(int(jugador.fases_activas) == 2, "Sector 1 solo permite 2 fases")
+
+	# Fases
+	jugador.intentar_fase(2)
+	_ok(int(jugador.current_phase) == 0, "STDOUT bloqueada en el sector 1")
+	jugador.intentar_fase(1)
+	_ok(int(jugador.current_phase) == 1, "STDIN se activa con la fase 2")
+	_ok(not jugador.get_collision_mask_value(2), "STDIN desactiva la capa de muros verdes")
+	_ok(jugador.get_collision_mask_value(3), "STDIN mantiene la capa magenta")
+	jugador.intentar_fase(3)
+	_ok(int(jugador.current_phase) == 1, "STDERR bloqueada en el sector 1")
+
+	# Daño con invulnerabilidad
+	jugador.set_phase(0)
+	var vidas_iniciales: int = jugador.current_health
+	jugador.take_damage()
+	jugador.take_damage()
+	jugador.take_damage()
+	_ok(jugador.current_health == vidas_iniciales - 1, "La invulnerabilidad evita perder 3 vidas de golpe")
+
+	# Puntaje y EMP
+	jugador.add_score(10, 25.0)
+	_ok(jugador.score == 10, "add_score suma puntos")
+	_ok(is_equal_approx(jugador.emp_energy, 25.0), "add_score carga energía EMP")
+	jugador.emp_energy = jugador.max_emp_energy
+	jugador.liberar_pulso_emp()
+	_ok(is_zero_approx(jugador.emp_energy), "El pulso EMP consume toda la energía")
+	await _esperar(1)
+	var onda_encontrada := false
+	for hijo in nivel.get_children():
+		if hijo is MeshInstance3D and hijo.mesh is TorusMesh:
+			onda_encontrada = true
+	_ok(onda_encontrada, "El pulso EMP crea la onda expansiva")
+
+	# Integración: colisión real contra un muro verde
+	paused = false
+	jugador.global_position = Vector3(0, 1.0, -400.0)
+	await _esperar(12)
+	var muro := _buscar_muro(track)
+	_ok(muro != null, "El sector 1 siempre incluye un muro verde")
+	if muro != null:
+		jugador.set_phase(0)
+		jugador.current_lane = 1
+		jugador.global_position = Vector3(0, 1.0, muro.global_position.z + 3.0)
+		for i in 30:
+			await physics_frame
+		_ok(jugador.global_position.z > muro.global_position.z, "El muro verde bloquea en fase NORMAL")
+		jugador.set_phase(1)
+		for i in 40:
+			await physics_frame
+		_ok(jugador.global_position.z < muro.global_position.z, "STDIN atraviesa el muro verde")
+
+	_ok(track._meta != null, "La meta del sector se genera al final de la pista")
+	if track._meta != null:
+		track._meta._on_body_entered(jugador)
+		await _esperar(2)
+		_ok(overlay.visible, "La meta muestra la pantalla de sector completado")
+		_ok(_gm.unlocked_levels >= 2, "Completar el sector 1 desbloquea el 2")
+
+	# --- Nivel 4 ---------------------------------------------------------
+	paused = false
+	_gm.current_level = 4
+	change_scene_to_file("res://escenas/Nivel.tscn")
+	await _esperar(4)
+
+	nivel = current_scene
+	jugador = nivel.get_node("CU206/CharacterBody3D")
+	track = nivel.get_node("TrackManager")
+	overlay = nivel.get_node("OverlayUI")
+	purga = nivel.get_node("MuroPurga")
+
+	_ok(int(nivel.data.id) == 4, "LevelData del sector 4 cargada")
+	_ok(int(jugador.fases_activas) == 4, "Sector 4 permite las 4 fases")
+	_ok(purga.visible and purga.activo, "Muro de Purga activo en el sector 4")
+
+	paused = false
+	overlay.visible = false
+	var separacion_inicial: float = purga.global_position.z - jugador.global_position.z
+	for i in 60:
+		await physics_frame
+	var separacion_final: float = purga.global_position.z - jugador.global_position.z
+	_ok(separacion_final < separacion_inicial, "La purga recorta distancia (%.1f -> %.1f)" % [separacion_inicial, separacion_final])
+
+	jugador.intentar_fase(3)
+	_ok(int(jugador.current_phase) == 3, "STDERR disponible en el sector 4")
+	_ok(not jugador.get_collision_mask_value(4), "STDERR desactiva la capa naranja")
+
+	# --- Datos de niveles -------------------------------------------------
+	_ok(int(_gm.get_level_data(2).fases_activas) == 3, "Sector 2 permite 3 fases")
+	_ok(int(_gm.get_level_data(3).fases_activas) == 4, "Sector 3 permite 4 fases")
+	_ok(_gm.get_level_data(3).longitud_m > _gm.get_level_data(2).longitud_m, "La longitud crece entre sectores")
+
+	_finalizar()
+
+func _buscar_muro(track) -> Node3D:
+	for bloque in track.active_blocks:
+		for hijo in bloque.get_children():
+			if hijo is StaticBody3D and hijo.get_script() != null and hijo.get("capa") != null:
+				return hijo
+	return null
+
+func _finalizar() -> void:
+	paused = false
+	_gm.borrar_progreso()
+	print("")
+	print("=== RESULTADO: %d/%d pruebas aprobadas ===" % [_total - _fallos.size(), _total])
+	if _fallos.is_empty():
+		print("TODO CORRECTO")
+		quit(0)
+	else:
+		for fallo in _fallos:
+			print("  pendiente: ", fallo)
+		quit(1)
+
+func _on_timeout() -> void:
+	print("FALLO: el test excedió el tiempo máximo")
+	quit(2)

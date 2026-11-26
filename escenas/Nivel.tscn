@@ -1,0 +1,51 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/CU206.tscn" id="1_cu"]
+[ext_resource type="PackedScene" path="res://escenas/BloquePista.tscn" id="2_bloque"]
+[ext_resource type="PackedScene" path="res://escenas/MuroPurga.tscn" id="3_purga"]
+[ext_resource type="PackedScene" path="res://escenas/Meta.tscn" id="4_meta"]
+[ext_resource type="PackedScene" path="res://escenas/OverlayUI.tscn" id="5_overlay"]
+[ext_resource type="Script" path="res://escenas/track_manager.gd" id="6_track"]
+[ext_resource type="Script" path="res://escenas/nivel.gd" id="7_nivel"]
+
+[sub_resource type="Environment" id="Env_nivel"]
+background_mode = 1
+background_color = Color(0.012, 0.02, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.12, 0.2, 0.35, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.55
+glow_strength = 1.0
+glow_bloom = 0.04
+glow_blend_mode = 1
+fog_enabled = true
+fog_light_color = Color(0.02, 0.07, 0.14, 1)
+fog_density = 0.012
+fog_aerial_perspective = 0.6
+
+[node name="Nivel" type="Node3D"]
+script = ExtResource("7_nivel")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_nivel")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.9624832, -0.14619024, 0.22859247, 3.862651e-08, 0.8424537, 0.53876877, -0.2713413, -0.5185559, 0.8108476, 0, 2.9157255, 2.5527678)
+shadow_enabled = true
+
+[node name="CU206" parent="." instance=ExtResource("1_cu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="TrackManager" type="Node3D" parent="."]
+script = ExtResource("6_track")
+block_scene = ExtResource("2_bloque")
+meta_scene = ExtResource("4_meta")
+player = NodePath("../CU206/CharacterBody3D")
+
+[node name="MuroPurga" parent="." instance=ExtResource("3_purga")]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+
+[node name="OverlayUI" parent="." instance=ExtResource("5_overlay")]

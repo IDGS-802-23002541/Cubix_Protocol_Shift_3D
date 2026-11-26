@@ -1,19 +1,22 @@
 # Nombre archivo: glitch_pyramid
-# Versión: v1.0
-# Descripción: Colisión al detectar algo entrar al área
+# Versión: v2.0
+# Descripción: Obstáculo de malware; se destruye con STDERR
 # Autor: Aideé Vanessa Casillas Tapia
 
 extends Area3D
 
+func _ready() -> void:
+	add_to_group("glitch_obstacles")
+	body_entered.connect(_on_body_entered)
+
+func _process(delta: float) -> void:
+	rotate_y(delta * 1.2)
+
 func _on_body_entered(body: Node3D) -> void:
-	# Verificar si el objeto que entró es el personaje principal (CU-206)
-	if body.has_method("set_phase"):
-		# Si CU-206 está en Fase STDERR (Naranja Glitch), destruye el obstáculo
-		if body.current_phase == body.Phase.STDERR:
-			print("¡Pirámide destruida por sobrecarga STDERR!")
-			queue_free() # Elimina la pirámide del juego
-		else:
-			# Si está en cualquier otro color (Normal, Verde, Magenta), el jugador pierde una vida
-			print("¡CU-206 sufrio un error critico por Malware!")
-			body.take_damage() # Resta una vida; solo reinicia el nivel si llega a 0
-			queue_free() # Elimina la pirámide tras el impacto
+	if not body.has_method("take_damage"):
+		return
+	if body.current_phase == body.Phase.STDERR:
+		queue_free()
+	else:
+		body.take_damage()
+		queue_free()

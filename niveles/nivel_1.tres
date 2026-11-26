@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sistemas/level_data.gd" id="1_ld"]
+
+[resource]
+script = ExtResource("1_ld")
+id = 1
+nombre = "SECTOR DE ARRANQUE"
+subtitulo = "Restaura la línea de arranque"
+tutorial = "Bienvenido, CU-206.\n\nA / D o flechas para cambiar de carril. ESPACIO para saltar.\nMantén SHIFT para activar el Overclock.\n\nLos muros VERDES bloquean el paso: pulsa 2 para activar STDIN y atraviésalos.\nRecoge RAM Bits para cargar el pulso EMP (tecla E) y liberarlo cuando esté lleno."
+longitud_m = 350.0
+velocidad_base = 12.0
+boost_speed = 22.0
+fases_activas = 2
+densidad = 0.45
+usa_purga = false
+purga_ventaja = 2.5
+color_fondo = Color(0.012, 0.02, 0.05, 1)
+color_niebla = Color(0.02, 0.07, 0.14, 1)
+energia_luz = 1.1

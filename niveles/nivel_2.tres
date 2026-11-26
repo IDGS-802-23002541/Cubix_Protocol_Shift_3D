@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sistemas/level_data.gd" id="1_ld"]
+
+[resource]
+script = ExtResource("1_ld")
+id = 2
+nombre = "PUENTE DE MEMORIA"
+subtitulo = "Alternancia dimensional"
+tutorial = "Los muros MAGENTA solo se cruzan en STDOUT (tecla 3).\nLos muros VERDES exigen STDIN (tecla 2).\n\nCambia de fase antes de cada muro: a esta velocidad no hay tiempo para dudar."
+longitud_m = 450.0
+velocidad_base = 13.0
+boost_speed = 22.0
+fases_activas = 3
+densidad = 0.55
+usa_purga = false
+purga_ventaja = 2.5
+color_fondo = Color(0.035, 0.012, 0.06, 1)
+color_niebla = Color(0.12, 0.02, 0.12, 1)
+energia_luz = 1.15

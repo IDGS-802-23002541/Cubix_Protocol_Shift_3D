@@ -1,0 +1,163 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://escenas/menu.gd" id="1_menu"]
+
+[node name="MenuPrincipal" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Fondo" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.012, 0.022, 0.045, 1)
+
+[node name="FranjaSuperior" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 5.0
+grow_horizontal = 2
+color = Color(0.1, 0.85, 1, 1)
+
+[node name="FranjaInferior" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -5.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(1, 0.55, 0.15, 1)
+
+[node name="Centro" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Centro"]
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Titulo" type="Label" parent="Centro/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.95, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0.4, 0.55, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 76
+text = "FIX PROTOCOL"
+horizontal_alignment = 1
+
+[node name="Subtitulo" type="Label" parent="Centro/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.2, 1)
+theme_override_font_sizes/font_size = 26
+text = "CU-206  ·  PROTOCOL SHIFT 3D"
+horizontal_alignment = 1
+
+[node name="Separador" type="HSeparator" parent="Centro/VBox"]
+layout_mode = 2
+
+[node name="Sinopsis" type="Label" parent="Centro/VBox"]
+custom_minimum_size = Vector2(700, 80)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "El Virus T está borrando los sectores de memoria del mainframe.
+Controla a CU-206, reconecta las dimensiones de procesamiento
+y alcanza el Núcleo del Sistema antes de la purga total."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BtnJugar" type="Button" parent="Centro/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "INICIAR PROTOCOLO"
+
+[node name="FilaNiveles" type="HBoxContainer" parent="Centro/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="N1" type="Button" parent="Centro/VBox/FilaNiveles"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "1"
+
+[node name="N2" type="Button" parent="Centro/VBox/FilaNiveles"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "2"
+
+[node name="N3" type="Button" parent="Centro/VBox/FilaNiveles"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "3"
+
+[node name="N4" type="Button" parent="Centro/VBox/FilaNiveles"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "4"
+
+[node name="Record" type="Label" parent="Centro/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.7, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+text = "RÉCORD DE PUNTUACIÓN: 0"
+horizontal_alignment = 1
+
+[node name="BtnSalir" type="Button" parent="Centro/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "SALIR"
+
+[node name="Controles" type="Label" parent="Centro/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.55, 0.7, 1)
+theme_override_font_sizes/font_size = 14
+text = "A/D carriles  ·  ESPACIO saltar  ·  SHIFT overclock  ·  1-4 fases  ·  E pulso EMP  ·  ESC pausa"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Version" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -34.0
+offset_right = -16.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.3, 0.42, 0.55, 1)
+theme_override_font_sizes/font_size = 12
+text = "v1.0 · IDGS1002"
+horizontal_alignment = 2

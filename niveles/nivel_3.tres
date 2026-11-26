@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sistemas/level_data.gd" id="1_ld"]
+
+[resource]
+script = ExtResource("1_ld")
+id = 3
+nombre = "DESBALANCE"
+subtitulo = "Tres dimensiones, un solo núcleo"
+tutorial = "Desbalance detectado: ahora dispones de las tres fases.\n\nSTDERR (tecla 4) destruye las pirámides de malware al tocarlas\ny te permite cruzar los muros NARANJA.\nSTDOUT (tecla 3) además te da planeo sobre el vacío.\n\nCombina STDIN, STDOUT y STDERR según el color del obstáculo."
+longitud_m = 500.0
+velocidad_base = 14.0
+boost_speed = 23.0
+fases_activas = 4
+densidad = 0.68
+usa_purga = false
+purga_ventaja = 2.5
+color_fondo = Color(0.055, 0.03, 0.008, 1)
+color_niebla = Color(0.14, 0.06, 0.01, 1)
+energia_luz = 1.2

@@ -20,4 +20,3 @@ surface_material_override/0 = ExtResource("1_pnkud")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1659231445]
 shape = SubResource("BoxShape3D_h735q")
 
-[connection signal="body_entered" from="." to="." method="_on_body_entered"]

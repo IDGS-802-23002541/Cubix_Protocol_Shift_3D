@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sistemas/level_data.gd" id="1_ld"]
+
+[resource]
+script = ExtResource("1_ld")
+id = 4
+nombre = "EL MURO DE PURGA"
+subtitulo = "Huye de la corrupción del Virus T"
+tutorial = "El Muro de Purga avanza detrás de ti y no se detiene.\n\nUsa el Overclock (SHIFT) para mantener la distancia:\nla barra naranja se agota y se recarga sola.\n\nLas fases siguen activas (2, 3 y 4) para cruzar los muros del camino.\nLlega al Núcleo del Sistema antes de que te alcance."
+longitud_m = 550.0
+velocidad_base = 14.0
+boost_speed = 23.0
+fases_activas = 4
+densidad = 0.6
+usa_purga = true
+purga_ventaja = 2.5
+color_fondo = Color(0.06, 0.008, 0.01, 1)
+color_niebla = Color(0.2, 0.02, 0.02, 1)
+energia_luz = 0.95
