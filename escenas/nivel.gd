@@ -21,6 +21,7 @@ func _ready() -> void:
 
 	if player:
 		player.apply_level_data(data)
+		player.set_health(GameManager.vidas_sesion)
 		var hud := player.get_node_or_null("HUD")
 		if hud and hud.has_method("set_nivel"):
 			hud.set_nivel(data.nombre, data.id)
@@ -58,6 +59,13 @@ func _aplicar_entorno() -> void:
 		env.fog_light_color = data.color_niebla
 		env.ambient_light_color = data.color_fondo.lightened(0.35)
 		env.ambient_light_energy = 0.6
+		var cielo := env.sky
+		if cielo and cielo.sky_material is ShaderMaterial:
+			var mat_cielo := cielo.sky_material as ShaderMaterial
+			mat_cielo.set_shader_parameter("color_cenit", data.color_fondo.darkened(0.5))
+			mat_cielo.set_shader_parameter("color_horizonte", data.color_niebla.darkened(0.55))
+			mat_cielo.set_shader_parameter("color_bruma", data.color_niebla.lightened(0.15))
+			mat_cielo.set_shader_parameter("intensidad", 0.95)
 	if luz:
 		luz.light_energy = data.energia_luz
 
@@ -76,12 +84,14 @@ func _on_nivel_terminado() -> void:
 		player.congelar()
 
 	AudioManager.reproducir("completo")
-	GameManager.registrar_nivel(player.score if player else 0)
+	var puntos: int = player.score if player else 0
+	var vidas: int = player.current_health if player else 3
+	GameManager.registrar_nivel(puntos, vidas)
 
 	if GameManager.current_level >= GameManager.TOTAL_NIVELES:
 		overlay.mostrar_victoria(GameManager.puntaje_sesion, GameManager.best_score)
 	else:
-		overlay.mostrar_nivel_completado(player.score if player else 0, GameManager.puntaje_sesion)
+		overlay.mostrar_nivel_completado(puntos, GameManager.puntaje_sesion, vidas)
 
 func _on_player_died() -> void:
 	if _terminado:

@@ -14,6 +14,9 @@ extends Area3D
 var activo: bool = false
 var _disparada: bool = false
 
+func _ready() -> void:
+	body_entered.connect(_on_body_entered)
+
 func setup(jugador: Node3D, ventaja_metros: float) -> void:
 	player = jugador
 	ventaja = ventaja_metros

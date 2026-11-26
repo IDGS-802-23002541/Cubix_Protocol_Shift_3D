@@ -13,6 +13,9 @@ var _lbl_purga: Label
 var _lbl_aviso: Label
 var _barra_emp: ProgressBar
 var _barra_boost: ProgressBar
+var _barra_fase: ProgressBar
+var _estilo_fase: StyleBoxFlat
+var _color_fase: Color = Color(0.0, 1.0, 1.0)
 var _vineta: TextureRect
 var _tween_aviso: Tween
 
@@ -44,8 +47,9 @@ func _construir() -> void:
 
 	_lbl_fase = _crear_label(raiz, "FASE: NORMAL [AZUL]", 24, Color(0.0, 1.0, 1.0))
 	_anclar(_lbl_fase, 0.0, 1.0, 0.0, 1.0, 24, -64, 464, -26)
+	_barra_fase = _crear_barra_fase(raiz)
 
-	_lbl_purga = _crear_label(raiz, "", 24, Color(1.0, 0.95, 0.7))
+	_lbl_purga = _crear_label(raiz, "", 24, Color(1.0, 1.0, 0.92))
 	_lbl_purga.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_lbl_purga.visible = false
 	_anclar(_lbl_purga, 1.0, 1.0, 1.0, 1.0, -360, -64, -24, -26)
@@ -97,6 +101,29 @@ func _crear_label(padre: Node, texto: String, tamano: int, color: Color) -> Labe
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	padre.add_child(lbl)
 	return lbl
+
+func _crear_barra_fase(padre: Node) -> ProgressBar:
+	var barra := ProgressBar.new()
+	barra.show_percentage = false
+	barra.min_value = 0.0
+	barra.max_value = 5.0
+	barra.value = 5.0
+	barra.visible = false
+	barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var fondo := StyleBoxFlat.new()
+	fondo.bg_color = Color(0.02, 0.05, 0.09, 0.8)
+	fondo.set_corner_radius_all(2)
+	barra.add_theme_stylebox_override("background", fondo)
+
+	_estilo_fase = StyleBoxFlat.new()
+	_estilo_fase.bg_color = Color(0.0, 1.0, 1.0, 1.0)
+	_estilo_fase.set_corner_radius_all(2)
+	barra.add_theme_stylebox_override("fill", _estilo_fase)
+
+	padre.add_child(barra)
+	_anclar(barra, 0.0, 1.0, 0.0, 1.0, 24, -90, 300, -80)
+	return barra
 
 func _crear_barra(padre: Node, titulo: String, color: Color, minimo: float, maximo: float) -> ProgressBar:
 	var fila := HBoxContainer.new()
@@ -162,6 +189,8 @@ func _conectar_jugador() -> void:
 		jugador.boost_changed.connect(_on_boost)
 	if jugador.has_signal("phase_changed"):
 		jugador.phase_changed.connect(_on_phase)
+	if jugador.has_signal("phase_timer_changed"):
+		jugador.phase_timer_changed.connect(set_phase_timer)
 	if jugador.has_signal("aviso"):
 		jugador.aviso.connect(_on_aviso)
 
@@ -191,8 +220,29 @@ func _on_boost(energia: float, maximo: float) -> void:
 	_barra_boost.value = energia
 
 func _on_phase(nombre: String, color: Color) -> void:
+	_color_fase = color
 	_lbl_fase.text = "FASE: " + nombre
 	_lbl_fase.add_theme_color_override("font_color", color)
+
+func set_phase_timer(restante: float, total: float, en_recarga: bool) -> void:
+	if _barra_fase == null:
+		return
+	if total <= 0.0 or (not en_recarga and restante <= 0.0):
+		_barra_fase.visible = false
+		return
+
+	_barra_fase.visible = true
+	_barra_fase.max_value = total
+	if en_recarga:
+		_barra_fase.value = clampf(total - restante, 0.0, total)
+		_estilo_fase.bg_color = Color(0.42, 0.48, 0.58, 1.0)
+	else:
+		_barra_fase.value = clampf(restante, 0.0, total)
+		var color := _color_fase
+		if restante < 1.2:
+			var t := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 90.0)
+			color = color.lerp(Color(1.0, 0.15, 0.1), t)
+		_estilo_fase.bg_color = Color(color.r, color.g, color.b, 1.0)
 
 func set_purga_alerta(intensidad: float, distancia: float = -1.0) -> void:
 	if _vineta:

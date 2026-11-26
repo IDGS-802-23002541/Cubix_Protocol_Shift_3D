@@ -6,7 +6,7 @@
 extends Area3D
 
 @export var score_value: int = 10
-@export var emp_charge_value: float = 25.0
+@export var emp_charge_value: float = 10.0
 
 var _base_y: float = 0.0
 var _tiempo: float = 0.0

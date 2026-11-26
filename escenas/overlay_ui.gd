@@ -42,7 +42,7 @@ func mostrar_inicio(data: LevelData) -> void:
 	_juego_activo = false
 	_titulo.text = "SECTOR %d · %s" % [data.id, data.nombre]
 	_subtitulo.text = data.subtitulo
-	var controles := "CONTROLES:  A/D carriles  ·  ESPACIO saltar  ·  SHIFT overclock  ·  1-4 fases  ·  E EMP  ·  ESC pausa"
+	var controles := "CONTROLES:  A/D carriles  ·  ESPACIO saltar  ·  SHIFT overclock  ·  1-4 fases (5 s)  ·  E EMP  ·  ESC pausa"
 	_mensaje.text = data.tutorial + "\n\n" + controles
 	_btn_principal.text = "INICIAR SECTOR"
 	_btn_secundario.text = "MENÚ"
@@ -68,11 +68,11 @@ func mostrar_game_over(puntos: int) -> void:
 	_modo = "gameover"
 	_mostrar()
 
-func mostrar_nivel_completado(puntos: int, acumulado: int) -> void:
+func mostrar_nivel_completado(puntos: int, acumulado: int, vidas: int) -> void:
 	_juego_activo = false
 	_titulo.text = "SECTOR RESTAURADO"
 	_subtitulo.text = "Líneas de código reconectadas"
-	_mensaje.text = "Puntos del sector: %d\nAcumulado de la partida: %d" % [puntos, acumulado]
+	_mensaje.text = "Puntos del sector: %d\nAcumulado de la partida: %d\nIntegridad para el siguiente sector: %d/3" % [puntos, acumulado, vidas]
 	_btn_principal.text = "SIGUIENTE SECTOR"
 	_btn_secundario.text = "MENÚ"
 	_modo = "completado"

@@ -19,6 +19,12 @@ extends Resource
 ## Probabilidad de que un bloque contenga obstáculos (0 = solo monedas)
 @export_range(0.0, 1.0) var densidad: float = 0.35
 
+@export_group("Fases dimensionales")
+## Segundos que dura una fase antes de volver a NORMAL
+@export var duracion_fase: float = 5.0
+## Segundos de recarga tras una expiración automática
+@export var recarga_fase: float = 1.0
+
 @export_group("Persecución")
 @export var usa_purga: bool = false
 ## Metros por segundo que el Muro de Purga supera a la velocidad base del jugador

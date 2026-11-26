@@ -54,6 +54,7 @@ func _ejecutar() -> void:
 		print("FALLO: GameManager no disponible")
 		quit(1)
 		return
+	_gm.vidas_sesion = 3
 
 	var vigilante := create_timer(40.0)
 	vigilante.timeout.connect(_on_timeout)
@@ -108,6 +109,20 @@ func _ejecutar() -> void:
 	jugador.intentar_fase(3)
 	_ok(int(jugador.current_phase) == 1, "STDERR bloqueada en el sector 1")
 
+	# Fase temporal y recarga
+	_ok(is_equal_approx(jugador.phase_time_left, 5.0), "La fase arranca con 5 s de duración")
+	jugador.phase_time_left = 0.05
+	jugador._procesar_temporizador_fase(0.1)
+	_ok(int(jugador.current_phase) == 0, "La fase expira y vuelve a NORMAL")
+	_ok(jugador.phase_cooldown > 0.0, "La expiración activa la recarga")
+	jugador.intentar_fase(1)
+	_ok(int(jugador.current_phase) == 0, "La recarga bloquea el cambio de fase")
+	jugador.phase_cooldown = 0.0
+	jugador.intentar_fase(1)
+	_ok(int(jugador.current_phase) == 1, "La fase vuelve a estar disponible tras la recarga")
+	jugador.intentar_fase(0)
+	_ok(int(jugador.current_phase) == 0, "La tecla 1 cancela la fase al instante")
+
 	# Daño con invulnerabilidad
 	jugador.set_phase(0)
 	var vidas_iniciales: int = jugador.current_health
@@ -117,9 +132,9 @@ func _ejecutar() -> void:
 	_ok(jugador.current_health == vidas_iniciales - 1, "La invulnerabilidad evita perder 3 vidas de golpe")
 
 	# Puntaje y EMP
-	jugador.add_score(10, 25.0)
+	jugador.add_score(10)
 	_ok(jugador.score == 10, "add_score suma puntos")
-	_ok(is_equal_approx(jugador.emp_energy, 25.0), "add_score carga energía EMP")
+	_ok(is_equal_approx(jugador.emp_energy, 10.0), "add_score carga 10 de energía EMP")
 	jugador.emp_energy = jugador.max_emp_energy
 	jugador.liberar_pulso_emp()
 	_ok(is_zero_approx(jugador.emp_energy), "El pulso EMP consume toda la energía")
@@ -148,12 +163,23 @@ func _ejecutar() -> void:
 			await physics_frame
 		_ok(jugador.global_position.z < muro.global_position.z, "STDIN atraviesa el muro verde")
 
+		# Gracia: la fase no expira dentro de un muro compatible
+		jugador.global_position = Vector3(0, 1.0, muro.global_position.z)
+		jugador.set_phase(1)
+		jugador.phase_time_left = 0.01
+		jugador._procesar_temporizador_fase(0.1)
+		_ok(int(jugador.current_phase) == 1, "La fase no expira dentro de un muro compatible")
+		jugador.global_position.z = muro.global_position.z - 6.0
+		jugador._procesar_temporizador_fase(0.1)
+		_ok(int(jugador.current_phase) == 0, "La fase expira al salir del muro")
+
 	_ok(track._meta != null, "La meta del sector se genera al final de la pista")
 	if track._meta != null:
 		track._meta._on_body_entered(jugador)
 		await _esperar(2)
 		_ok(overlay.visible, "La meta muestra la pantalla de sector completado")
 		_ok(_gm.unlocked_levels >= 2, "Completar el sector 1 desbloquea el 2")
+		_ok(_gm.vidas_sesion == jugador.current_health, "La integridad se conserva al completar el sector")
 
 	# --- Nivel 4 ---------------------------------------------------------
 	paused = false
@@ -170,6 +196,7 @@ func _ejecutar() -> void:
 	_ok(int(nivel.data.id) == 4, "LevelData del sector 4 cargada")
 	_ok(int(jugador.fases_activas) == 4, "Sector 4 permite las 4 fases")
 	_ok(purga.visible and purga.activo, "Muro de Purga activo en el sector 4")
+	_ok(jugador.current_health == _gm.vidas_sesion, "El sector 4 arranca con la integridad acumulada")
 
 	paused = false
 	overlay.visible = false
@@ -183,11 +210,22 @@ func _ejecutar() -> void:
 	_ok(int(jugador.current_phase) == 3, "STDERR disponible en el sector 4")
 	_ok(not jugador.get_collision_mask_value(4), "STDERR desactiva la capa naranja")
 
-	# Derrota por purga
+	# Cambio directo entre fases reinicia el temporizador sin recarga
+	jugador.phase_time_left = 2.0
+	jugador.intentar_fase(1)
+	_ok(int(jugador.current_phase) == 1, "El cambio directo STDERR → STDIN funciona")
+	_ok(is_equal_approx(jugador.phase_time_left, 5.0) and is_zero_approx(jugador.phase_cooldown), "El cambio directo reinicia el temporizador")
+
+	# Derrota por purga: colisión real del Area3D
 	overlay.ocultar()
 	paused = false
-	jugador.recibir_purga()
-	await _esperar(2)
+	purga.global_position.z = jugador.global_position.z - 1.0
+	purga.activo = true
+	for i in 6:
+		await physics_frame
+	_ok(jugador._en_secuencia_purga, "La purga detecta al jugador por colisión")
+	await create_timer(1.2).timeout
+	_ok(jugador.current_health == 0, "La purga consume la integridad restante")
 	_ok(overlay.visible, "La purga muestra la pantalla de derrota")
 	_ok(overlay._titulo.text == "FALLO CRÍTICO", "El título de derrota es correcto")
 

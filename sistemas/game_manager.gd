@@ -19,6 +19,7 @@ var current_level: int = 1
 var unlocked_levels: int = 1
 var best_score: int = 0
 var puntaje_sesion: int = 0
+var vidas_sesion: int = 3
 
 func _ready() -> void:
 	_cargar()
@@ -38,6 +39,7 @@ func nombre_nivel(numero: int) -> String:
 # --- FLUJO DE ESCENAS -------------------------------------------------------
 func jugar_desde(numero: int) -> void:
 	puntaje_sesion = 0
+	vidas_sesion = 3
 	_cargar_nivel(numero)
 
 func _cargar_nivel(numero: int) -> void:
@@ -47,6 +49,7 @@ func _cargar_nivel(numero: int) -> void:
 
 func reintentar_nivel() -> void:
 	puntaje_sesion = 0
+	vidas_sesion = 3
 	_cargar_nivel(current_level)
 
 func siguiente_nivel() -> void:
@@ -60,14 +63,16 @@ func ir_al_menu() -> void:
 	get_tree().change_scene_to_file(ESCENA_MENU)
 
 # --- RESULTADOS -------------------------------------------------------------
-func registrar_nivel(puntos: int) -> void:
+func registrar_nivel(puntos: int, vidas_restantes: int) -> void:
 	puntaje_sesion += puntos
+	vidas_sesion = clampi(vidas_restantes, 1, 3)
 	unlocked_levels = maxi(unlocked_levels, mini(current_level + 1, TOTAL_NIVELES))
 	best_score = maxi(best_score, puntaje_sesion)
 	_guardar()
 
 func registrar_derrota() -> void:
 	puntaje_sesion = 0
+	vidas_sesion = 3
 	_guardar()
 
 # --- PERSISTENCIA -----------------------------------------------------------
@@ -89,4 +94,5 @@ func borrar_progreso() -> void:
 	unlocked_levels = 1
 	best_score = 0
 	puntaje_sesion = 0
+	vidas_sesion = 3
 	_guardar()
