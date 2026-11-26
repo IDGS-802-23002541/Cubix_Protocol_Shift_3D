@@ -19,27 +19,23 @@ La versión 1.0 es jugable de principio a fin: menú, cuatro sectores encadenado
 | Movimiento por carriles + salto | ✅ Implementado |
 | Pista finita con meta por sector | ✅ Implementado |
 | Cuatro fases dimensionales con colisión por capas | ✅ Implementado |
+| Fases dimensionales temporales (5 s + recarga) | ✅ Implementado |
 | Overclock con estamina | ✅ Implementado |
-| Pulso EMP cargado por RAM Bits | ✅ Implementado |
+| Pulso EMP cargado por RAM Bits (10 por bit) | ✅ Implementado |
 | Cuatro sectores con dificultad progresiva y tutoriales | ✅ Implementado |
-| Muro de Purga con persecución y viñeta de alerta | ✅ Implementado |
+| Integridad persistente entre sectores | ✅ Implementado |
+| Muro de Purga con persecución, viñeta y drenaje de vidas | ✅ Implementado |
 | Menú, pausa, derrota, sector completado y victoria | ✅ Implementado |
-| SFX y ambiente procedurales | ✅ Implementado |
+| SFX chiptune y música retro procedurales | ✅ Implementado |
 | Guardado de progreso y récord | ✅ Implementado |
-| Pruebas automatizadas (53 aserciones) | ✅ 53/53 |
+| Pruebas automatizadas (67 aserciones) | ✅ 67/67 |
 | Export ejecutable de Windows | ✅ `build/Cubix_Protocol_Shift_3D.exe` |
 
 ---
 
 ## Capturas
 
-| Tutorial del sector | Juego |
-|---|---|
-| ![](capturas/01_tutorial.png) | ![](capturas/02_juego.png) |
-
-| Muro verde y obstáculos | Muro de Purga |
-|---|---|
-| ![](capturas/03_obstaculos.png) | ![](capturas/04_purga.png) |
+Las capturas de referencia se generan localmente con `tools/screenshot.gd` y se guardan en `capturas/`; esa carpeta no se versiona en el repositorio. Ejecuta el proyecto con **F5** para ver el resultado en vivo.
 
 ---
 
@@ -70,7 +66,7 @@ La escena principal es `escenas/MenuPrincipal.tscn`.
 | Cambiar de carril | `A` / `D` o `←` / `→` |
 | Saltar | `Espacio` (o `W` / `↑`) |
 | Overclock (boost) | `Shift` |
-| Fase NORMAL (azul) | `1` |
+| Fase NORMAL (azul) | `1` (cancela la fase activa) |
 | Fase STDIN (verde) | `2` |
 | Fase STDOUT (magenta) | `3` |
 | Fase STDERR (naranja) | `4` |
@@ -92,15 +88,17 @@ La escena principal es `escenas/MenuPrincipal.tscn`.
 
 Cada sector desbloquea un subconjunto: 2 fases en el Sector 1, 3 en el Sector 2 y las 4 desde el Sector 3. Si intentas usar una fase bloqueada aparece el aviso correspondiente.
 
+**Las fases son temporales:** duran **5 segundos** y vuelven solas a NORMAL. Después hay **1 segundo de recarga** (barra gris) antes de poder activar otra. Si el tiempo expira dentro de un muro compatible, la fase se mantiene hasta salir (máx. 1.5 s). Pulsar `1` cancela al instante; cambiar de una fase a otra reinicia el contador.
+
 ### Overclock y EMP
 
 - **Overclock (Shift):** acelera de 12–14 m/s a 22–23 m/s. Consume la barra naranja; se recarga sola al soltar.
-- **RAM Bits:** cada esfera suma 10 puntos y 25 % de energía EMP. Con cuatro se llena la barra.
+- **RAM Bits:** cada esfera suma 10 puntos y **10 % de energía EMP**. Con **diez** se llena la barra.
 - **Pulso EMP (E):** onda expansiva que destruye las pirámides de malware en 28 m a la redonda.
 
 ### Muro de Purga
 
-Solo aparece en el Sector 4. Avanza detrás del jugador a la velocidad base + 2.5 m/s. El HUD muestra la distancia (`PURGA A X m`) y una viñeta roja que se intensifica cuando se acerca. El Overclock es obligatorio para mantener la distancia. Alcanzarlo reinicia el sector.
+Solo aparece en el Sector 4. Avanza detrás del jugador a la velocidad base + 2.5 m/s. El HUD muestra la distancia (`PURGA A X m`) y una viñeta roja que se intensifica cuando se acerca. El Overclock es obligatorio para mantener la distancia. Si te alcanza, consume **toda la integridad restante** vida a vida (3 → 2 → 1 → 0) y termina la partida.
 
 ---
 
@@ -114,6 +112,8 @@ Solo aparece en el Sector 4. Avanza detrás del jugador a la velocidad base + 2.
 | 4 | El Muro de Purga | 550 m | 14 m/s | 4 | Persecución y gestión del boost |
 
 Cada muro didáctico está garantizado por el generador, incluso si el azar no lo produce.
+
+**La integridad se conserva entre sectores:** si terminas un sector con 2/3, el siguiente empieza con 2/3. Se reinicia a 3 al comenzar una partida nueva, al reintentar tras un game over o al entrar directo a un sector desde la selección. La pantalla de sector completado muestra la integridad con la que pasarás al siguiente.
 
 ---
 
@@ -139,13 +139,17 @@ proyecto/
 │   └── patrones.gd             Biblioteca de patrones de obstáculos
 ├── niveles/
 │   └── nivel_1..4.tres         Datos de dificultad, tutorial y ambiente
+├── shaders/
+│   ├── tron_suelo.gdshader     Cuadrícula animada de la pista
+│   ├── tron_bit.gdshader       Energía de los RAM Bits
+│   └── tron_cielo.gdshader     Cielo con horizonte neón
 ├── materiales/
 ├── tools/
 │   ├── smoke_test.gd           Pruebas automatizadas headless
-│   └── screenshot.gd           Generación de capturas
+│   └── screenshot.gd           Generación de capturas (no versionadas)
 └── docs/
-    ├── MANUAL_DE_USUARIO.md
-    └── REPORTE_DE_PRUEBAS.md
+	├── MANUAL_DE_USUARIO.md
+	└── REPORTE_DE_PRUEBAS.md
 ```
 
 El flujo del juego vive en `GameManager` (autoload) y la configuración de cada sector en recursos `LevelData`, de modo que el generador y el HUD no contienen valores hardcodeados de nivel.
@@ -160,7 +164,7 @@ El proyecto incluye una suite automatizada que se ejecuta sin interfaz:
 & "C:\ruta\a\Godot_v4.7.2.exe" --headless --path . --script res://tools/smoke_test.gd
 ```
 
-Resultado actual: **53/53 aserciones aprobadas**, incluyendo colisión real contra muros, invulnerabilidad, fases por capa, EMP, meta, purga y flujo de pausa.
+Resultado actual: **67/67 aserciones aprobadas**, incluyendo colisión real contra muros, invulnerabilidad, fases temporales, recarga, EMP, meta, persistencia de integridad, detección real de la purga, derrota y victoria.
 
 Detalle completo en [docs/REPORTE_DE_PRUEBAS.md](docs/REPORTE_DE_PRUEBAS.md).
 

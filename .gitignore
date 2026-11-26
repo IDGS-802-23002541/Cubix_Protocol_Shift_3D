@@ -27,3 +27,7 @@ mono_crash.*.json
 # Builds
 build/
 
+
+# Capturas locales de QA
+capturas/
+

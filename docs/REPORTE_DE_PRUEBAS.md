@@ -12,11 +12,11 @@
 
 | Métrica | Resultado |
 |---|---|
-| Aserciones automatizadas | **53 / 53 aprobadas** |
+| Aserciones automatizadas | **67 / 67 aprobadas** |
 | Escenarios de integración con física real | 3 / 3 aprobados |
-| Capturas visuales revisadas | 5 / 5 |
+| Capturas visuales revisadas | 7 / 7 |
 | Defectos críticos abiertos | **0** |
-| Defectos corregidos durante el cierre | 12 |
+| Defectos corregidos durante el cierre | 13 |
 | Casos manuales pendientes de validación humana | 5 (no bloqueantes) |
 
 La versión 1.0 se considera **lista para entrega**: el juego se puede completar de principio a fin, guarda progreso, exporta a Windows y pasa la suite automatizada sin errores de script.
@@ -87,7 +87,7 @@ Comando de reproducción:
 |---|---|---|
 | T17 | Tres impactos consecutivos restan solo 1 vida (invulnerabilidad) | ✅ |
 | T18 | `add_score` suma puntos | ✅ |
-| T19 | `add_score` carga energía EMP | ✅ |
+| T19 | `add_score` carga 10 de energía EMP | ✅ |
 | T20 | El pulso EMP consume toda la energía | ✅ |
 | T21 | El pulso EMP crea la onda expansiva (torus) | ✅ |
 
@@ -153,7 +153,26 @@ Comando de reproducción:
 | T52 | El sector 4 aparece desbloqueado tras completar la campaña | ✅ |
 | T53 | `JUGAR` inicia el sector 1 | ✅ |
 
-**Resultado:** `=== RESULTADO: 53/53 pruebas aprobadas ===`
+### 4.10 Fases temporales, persistencia y purga
+
+| ID | Caso | Resultado |
+|---|---|---|
+| T54 | La fase arranca con 5 s de duración | ✅ |
+| T55 | La fase expira y vuelve a NORMAL | ✅ |
+| T56 | La expiración activa la recarga de 1 s | ✅ |
+| T57 | La recarga bloquea el cambio de fase | ✅ |
+| T58 | La fase vuelve a estar disponible tras la recarga | ✅ |
+| T59 | La tecla `1` cancela la fase al instante | ✅ |
+| T60 | La fase no expira dentro de un muro compatible | ✅ |
+| T61 | La fase expira al salir del muro | ✅ |
+| T62 | El cambio directo STDERR → STDIN funciona | ✅ |
+| T63 | El cambio directo reinicia el temporizador sin recarga | ✅ |
+| T64 | La integridad se conserva al completar el sector | ✅ |
+| T65 | El sector 4 arranca con la integridad acumulada | ✅ |
+| T66 | La purga detecta al jugador por colisión real del `Area3D` | ✅ |
+| T67 | La purga consume la integridad restante y muestra la derrota | ✅ |
+
+**Resultado:** `=== RESULTADO: 67/67 pruebas aprobadas ===`
 
 ---
 
@@ -168,6 +187,10 @@ Capturas generadas en ejecución real (D3D12) y revisadas una a una:
 | `capturas/03_obstaculos.png` | Muro verde de ancho completo, aviso de fase y monedas | ✅ |
 | `capturas/04_purga.png` | Marea de purga visible, viñeta y contador `PURGA A 4 m` | ✅ |
 | `capturas/05_menu.png` | Menú, selección de sectores y récord | ✅ |
+| `capturas/06_fase_por_agotarse.png` | Barra de fase en rojo durante el último segundo | ✅ |
+| `capturas/07_fase_recarga.png` | Barra gris de recarga y aviso de muro | ✅ |
+
+> Las capturas son evidencia local generada con `tools/screenshot.gd`; la carpeta `capturas/` no se versiona.
 
 ---
 
@@ -179,7 +202,7 @@ Capturas generadas en ejecución real (D3D12) y revisadas una a una:
 | M02 | Perder las 3 vidas y reintentar el sector | ✅ Aprobado | Flujo implementado y probado a nivel de señal. |
 | M03 | Cambiar de fase con 1–4 durante el juego | ✅ Aprobado | Probado en automatización. |
 | M04 | Recoger 4 RAM Bits y liberar EMP | ✅ Aprobado | Probado en automatización y captura. |
-| M05 | Ser alcanzado por la purga en el sector 4 | ✅ Aprobado | `recibir_purga()` dispara la pantalla de derrota. |
+| M05 | Ser alcanzado por la purga en el sector 4 | ✅ Aprobado | Detectado por colisión real del `Area3D`; drena la integridad restante y muestra la derrota. |
 | M06 | Pausar con `Esc` y reanudar | ✅ Aprobado | Probado a nivel de flujo. |
 | M07 | Cerrar y reabrir conservando desbloqueos | ✅ Aprobado | `ConfigFile` en `user://`. |
 | M08 | Percibir la mezcla de audio en hardware real | ⏳ Pendiente | El audio suena y no hay clipping evidente; falta escucha subjetiva. |
@@ -206,6 +229,7 @@ Capturas generadas en ejecución real (D3D12) y revisadas una a una:
 | 10 | EMP comparaba contra `100.0` hardcodeado | Inconsistente con `max_emp_energy` | Se usa la variable exportada |
 | 11 | Barras del HUD sobre la marea de purga | Lectura deficiente | Barras movidas a la franja superior |
 | 12 | `TrackManager` no terminaba nunca | No había meta ni victoria | Longitud finita por `LevelData` + `Meta.tscn` |
+| 13 | El `Area3D` de la purga había perdido la conexión de `body_entered` | La purga atravesaba al jugador sin dañarlo | Conexión restaurada en `muro_purga.gd` + prueba de colisión real |
 
 ---
 

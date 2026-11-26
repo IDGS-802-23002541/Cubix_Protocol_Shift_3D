@@ -58,7 +58,7 @@ El menú muestra **INICIAR PROTOCOLO**, cuatro botones de sector y **SALIR**. Al
 | Carril derecho | `D` o `→` |
 | Saltar | `Espacio`, `W` o `↑` |
 | Overclock (acelerar) | `Shift` (mantener) |
-| Fase NORMAL | `1` |
+| Fase NORMAL | `1` (cancela la fase activa) |
 | Fase STDIN | `2` |
 | Fase STDOUT | `3` |
 | Fase STDERR | `4` |
@@ -79,6 +79,7 @@ Los botones del menú y de las pantallas de resultado también responden a `Ente
 | **OVERCLOCK** | Superior centro (barra naranja) | Estamina del boost. |
 | **PULSO EMP** | Superior centro (barra cian) | Energía acumulada del EMP. |
 | **FASE** | Inferior izquierda | Fase dimensional activa y su color. |
+| **Barra de fase** | Bajo `FASE` | Tiempo restante de la fase; roja en el último segundo y gris durante la recarga. |
 | **PURGA A X m** | Inferior derecha | Solo en el Sector 4. Distancia al Muro de Purga. |
 | **Avisos** | Centro | Mensajes como `MURO STDOUT · PULSA 3`. |
 
@@ -105,6 +106,8 @@ CU-206 cambia de color y de máscara de colisión. La fase correcta permite atra
 
 Si el jugador llega a un muro con la fase equivocada, el muro lo detiene y pierde una vida. Los avisos del HUD indican qué tecla pulsar cuando un muro se aproxima.
 
+**Las fases son temporales.** Duran **5 segundos** y vuelven solas a **NORMAL (azul)**. Después hay **1 segundo de recarga** en el que no se puede activar otra fase; la barra de fase se muestra gris. Si el tiempo expira justo dentro de un muro compatible, la fase se mantiene hasta salir (máximo 1.5 s extra). Pulsar `1` cancela la fase al instante, y cambiar directamente de una fase a otra reinicia el contador a 5 s sin recarga.
+
 **Disponibilidad por sector:**
 
 - Sector 1: NORMAL, STDIN.
@@ -117,7 +120,7 @@ Mantener `Shift` acelera a CU-206. La barra naranja se vacía a 45 puntos por se
 
 ### 6.4 RAM Bits y pulso EMP
 
-- Cada **RAM Bit** otorga **10 puntos** y **25 % de energía EMP**.
+- Cada **RAM Bit** otorga **10 puntos** y **10 % de energía EMP**. Hacen falta **diez** para llenar la barra.
 - Al llenar la barra, `E` libera una onda expansiva cian de 28 m de radio.
 - La onda destruye todas las pirámides de malware cercanas y reinicia la energía.
 
@@ -129,15 +132,17 @@ Consejo: guarda el EMP para tramos con varias pirámides; no lo gastes en una so
 |---|---|---|
 | **Muro verde / magenta / naranja** | Pared luminosa de ancho completo | Solo se atraviesa con su fase. Bloquea y daña si se falla. |
 | **Pirámide de malware** | Prisma naranja giratorio | Ocupa un carril. Se esquiva cambiando de carril, saltando o se destruye en STDERR. |
-| **Muro de Purga** | Marea naranja que avanza por el suelo | Solo en el Sector 4. Si alcanza a CU-206, la partida termina. |
+| **Muro de Purga** | Marea naranja que avanza por el suelo | Solo en el Sector 4. Si alcanza a CU-206, consume toda la integridad restante (3 → 2 → 1 → 0) y termina la partida. |
 
 ### 6.6 Integridad y derrota
 
 CU-206 tiene 3 puntos de integridad. Tras recibir daño obtiene **1.2 segundos de invulnerabilidad** y parpadea; durante ese tiempo los impactos no cuentan. Al llegar a 0 se muestra **FALLO CRÍTICO** y se puede reintentar el sector.
 
+**La integridad se conserva entre sectores.** Si completas un sector con 2/3, el siguiente empieza con 2/3. La pantalla de sector completado indica la integridad con la que pasarás. La integridad vuelve a 3 cuando empiezas una partida nueva, reintentas tras un game over o entras directamente a un sector desde la selección.
+
 ### 6.7 Núcleo del Sistema
 
-Al final de cada sector hay un anillo cian con la etiqueta `NUCLEO DEL SISTEMA`. Cruzarlo completa el sector, suma la puntuación y desbloquea el siguiente.
+Al final de cada sector hay un anillo cian con la etiqueta `NUCLEO DEL SISTEMA`. Cruzarlo completa el sector, suma la puntuación, guarda tu integridad y desbloquea el siguiente.
 
 ---
 
@@ -152,16 +157,19 @@ Al final de cada sector hay un anillo cian con la etiqueta `NUCLEO DEL SISTEMA`.
 
 Cada sector incluye un tutorial en pantalla antes de comenzar. La duración corresponde a una partida sin errores; con reintentos la sesión completa ronda los 5–8 minutos.
 
+La integridad que conserves al cruzar el Núcleo pasa al siguiente sector; planifica el boost y los muros pensando también en el sector siguiente.
+
 ---
 
 ## 8. Estrategia
 
-1. **Cambia de fase antes de llegar al muro**, no cuando ya estás encima. El aviso del HUD aparece a 26 m.
+1. **Cambia de fase antes de llegar al muro**, no cuando ya estás encima. El aviso del HUD aparece a 26 m y la fase dura 5 s.
 2. **Aprende el código de colores:** verde = 2, magenta = 3, naranja = 4.
 3. **Usa STDERR contra las pirámides** en lugar de esquivarlas cuando haya varias en el carril central.
 4. **El boost es un recurso.** En los sectores 1–3 úsalo para recuperar tiempo; en el Sector 4 es obligatorio para sobrevivir.
 5. **Salta las pirámides** si no puedes cambiar de carril; el salto alcanza 3.2 m de altura.
 6. **El planeo de STDOUT** ayuda a corregir un salto largo, pero no protege de los muros magenta si no estás en esa fase.
+7. **Cuida la integridad:** las vidas que pierdas en un sector no se recuperan al pasar al siguiente.
 
 ---
 
@@ -186,7 +194,7 @@ Guarda los sectores desbloqueados y el récord de puntuación. Borrar ese archiv
 | La ventana no ocupa la pantalla completa | El juego se abre en 1280×720; se puede redimensionar libremente y la interfaz se adapta. |
 | El progreso no aparece | Comprobar que el archivo `cubix_protocol_save.cfg` exista en la ruta indicada. |
 | Se pulsa `1–4` y la fase no cambia | El sector actual no tiene esa fase desbloqueada; el HUD muestra `FASE BLOQUEADA EN ESTE SECTOR`. |
-| `E` no hace nada | La barra EMP no está al 100 %. Recoge cuatro RAM Bits. |
+| `E` no hace nada | La barra EMP no está al 100 %. Recoge diez RAM Bits. |
 
 ---
 
