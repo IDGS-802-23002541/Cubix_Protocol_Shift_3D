@@ -150,6 +150,26 @@ func _ejecutar() -> void:
 	_ok(int(jugador.current_phase) == 3, "STDERR disponible en el sector 4")
 	_ok(not jugador.get_collision_mask_value(4), "STDERR desactiva la capa naranja")
 
+	# Derrota por purga
+	overlay.ocultar()
+	paused = false
+	jugador.recibir_purga()
+	await _esperar(2)
+	_ok(overlay.visible, "La purga muestra la pantalla de derrota")
+	_ok(overlay._titulo.text == "FALLO CRÍTICO", "El título de derrota es correcto")
+
+	# Victoria: recarga limpia del sector 4 y cruce del Núcleo
+	paused = false
+	_gm.current_level = 4
+	change_scene_to_file("res://escenas/Nivel.tscn")
+	await _esperar(4)
+	nivel = current_scene
+	overlay = nivel.get_node("OverlayUI")
+	nivel._on_nivel_terminado()
+	await _esperar(2)
+	_ok(overlay.visible, "Completar el sector 4 muestra la pantalla de victoria")
+	_ok(overlay._titulo.text == "NÚCLEO RESTAURADO", "El título de victoria es correcto")
+
 	# --- Datos de niveles -------------------------------------------------
 	_ok(int(_gm.get_level_data(2).fases_activas) == 3, "Sector 2 permite 3 fases")
 	_ok(int(_gm.get_level_data(3).fases_activas) == 4, "Sector 3 permite 4 fases")

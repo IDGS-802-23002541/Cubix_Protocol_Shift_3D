@@ -78,9 +78,7 @@ custom_minimum_size = Vector2(700, 80)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.85, 1, 1)
 theme_override_font_sizes/font_size = 18
-text = "El Virus T está borrando los sectores de memoria del mainframe.
-Controla a CU-206, reconecta las dimensiones de procesamiento
-y alcanza el Núcleo del Sistema antes de la purga total."
+text = "El Virus T está borrando los sectores de memoria del mainframe.\nControla a CU-206, reconecta las dimensiones de procesamiento\ny alcanza el Núcleo del Sistema antes de la purga total."
 horizontal_alignment = 1
 autowrap_mode = 3
 
