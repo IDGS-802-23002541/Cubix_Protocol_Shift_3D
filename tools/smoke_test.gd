@@ -19,6 +19,33 @@ func _esperar(n: int) -> void:
 	for i in n:
 		await process_frame
 
+func _probar_input() -> void:
+	root.gui_release_focus()
+	var casos := [
+		{"accion": "move_left", "tecla": KEY_A},
+		{"accion": "move_right", "tecla": KEY_D},
+		{"accion": "jump", "tecla": KEY_SPACE},
+		{"accion": "boost", "tecla": KEY_SHIFT},
+		{"accion": "emp", "tecla": KEY_E},
+		{"accion": "phase_1", "tecla": KEY_1},
+		{"accion": "phase_2", "tecla": KEY_2},
+		{"accion": "phase_3", "tecla": KEY_3},
+		{"accion": "phase_4", "tecla": KEY_4},
+		{"accion": "pause", "tecla": KEY_ESCAPE},
+	]
+	for caso in casos:
+		var abajo := InputEventKey.new()
+		abajo.physical_keycode = caso.tecla
+		abajo.pressed = true
+		Input.parse_input_event(abajo)
+		await process_frame
+		_ok(Input.is_action_pressed(caso.accion), "La acción %s responde al teclado" % caso.accion)
+		var arriba := InputEventKey.new()
+		arriba.physical_keycode = caso.tecla
+		arriba.pressed = false
+		Input.parse_input_event(arriba)
+		await process_frame
+
 func _ejecutar() -> void:
 	print("=== SMOKE TEST · FIX PROTOCOL ===")
 
@@ -52,6 +79,12 @@ func _ejecutar() -> void:
 	_ok(nivel.data != null and int(nivel.data.id) == 1, "LevelData del sector 1 cargada")
 	_ok(paused, "El juego arranca en pausa sobre el tutorial")
 	_ok(overlay != null and overlay.visible, "Overlay de inicio visible")
+
+	await _probar_input()
+
+	# Restaurar el estado de tutorial tras las pulsaciones simuladas
+	overlay.mostrar_inicio(nivel.data)
+	paused = true
 
 	# Flujo de inicio y pausa
 	overlay._on_principal()

@@ -12,7 +12,7 @@
 
 | Métrica | Resultado |
 |---|---|
-| Aserciones automatizadas | **40 / 40 aprobadas** |
+| Aserciones automatizadas | **50 / 50 aprobadas** |
 | Escenarios de integración con física real | 3 / 3 aprobados |
 | Capturas visuales revisadas | 5 / 5 |
 | Defectos críticos abiertos | **0** |
@@ -130,7 +130,22 @@ Comando de reproducción:
 | T39 | Completar el sector 4 muestra la pantalla de victoria | ✅ |
 | T40 | El título de victoria es `NÚCLEO RESTAURADO` | ✅ |
 
-**Resultado:** `=== RESULTADO: 40/40 pruebas aprobadas ===`
+### 4.8 Entradas de teclado (Input Map)
+
+| ID | Caso | Resultado |
+|---|---|---|
+| T41 | `move_left` responde a `A` | ✅ |
+| T42 | `move_right` responde a `D` | ✅ |
+| T43 | `jump` responde a `Espacio` | ✅ |
+| T44 | `boost` responde a `Shift` | ✅ |
+| T45 | `emp` responde a `E` | ✅ |
+| T46 | `phase_1` responde a `1` | ✅ |
+| T47 | `phase_2` responde a `2` | ✅ |
+| T48 | `phase_3` responde a `3` | ✅ |
+| T49 | `phase_4` responde a `4` | ✅ |
+| T50 | `pause` responde a `Esc` | ✅ |
+
+**Resultado:** `=== RESULTADO: 50/50 pruebas aprobadas ===`
 
 ---
 
