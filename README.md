@@ -26,7 +26,7 @@ La versión 1.0 es jugable de principio a fin: menú, cuatro sectores encadenado
 | Menú, pausa, derrota, sector completado y victoria | ✅ Implementado |
 | SFX y ambiente procedurales | ✅ Implementado |
 | Guardado de progreso y récord | ✅ Implementado |
-| Pruebas automatizadas (50 aserciones) | ✅ 50/50 |
+| Pruebas automatizadas (53 aserciones) | ✅ 53/53 |
 | Export ejecutable de Windows | ✅ `build/Cubix_Protocol_Shift_3D.exe` |
 
 ---
@@ -160,7 +160,7 @@ El proyecto incluye una suite automatizada que se ejecuta sin interfaz:
 & "C:\ruta\a\Godot_v4.7.2.exe" --headless --path . --script res://tools/smoke_test.gd
 ```
 
-Resultado actual: **50/50 aserciones aprobadas**, incluyendo colisión real contra muros, invulnerabilidad, fases por capa, EMP, meta, purga y flujo de pausa.
+Resultado actual: **53/53 aserciones aprobadas**, incluyendo colisión real contra muros, invulnerabilidad, fases por capa, EMP, meta, purga y flujo de pausa.
 
 Detalle completo en [docs/REPORTE_DE_PRUEBAS.md](docs/REPORTE_DE_PRUEBAS.md).
 

@@ -208,6 +208,19 @@ func _ejecutar() -> void:
 	_ok(int(_gm.get_level_data(3).fases_activas) == 4, "Sector 3 permite 4 fases")
 	_ok(_gm.get_level_data(3).longitud_m > _gm.get_level_data(2).longitud_m, "La longitud crece entre sectores")
 
+	# Menú principal y arranque de partida
+	paused = false
+	change_scene_to_file("res://escenas/MenuPrincipal.tscn")
+	await _esperar(4)
+	var menu := current_scene
+	_ok(menu != null and menu.name == "MenuPrincipal", "El menú principal carga")
+	if menu != null:
+		var fila = menu.get_node("Centro/VBox/FilaNiveles")
+		_ok(not fila.get_child(3).disabled, "El sector 4 aparece desbloqueado tras la victoria")
+		menu._on_jugar()
+		await _esperar(4)
+		_ok(current_scene != null and current_scene.name == "Nivel" and _gm.current_level == 1, "JUGAR inicia el sector 1")
+
 	_finalizar()
 
 func _buscar_muro(track) -> Node3D:

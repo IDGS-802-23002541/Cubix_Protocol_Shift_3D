@@ -12,7 +12,7 @@
 
 | Métrica | Resultado |
 |---|---|
-| Aserciones automatizadas | **50 / 50 aprobadas** |
+| Aserciones automatizadas | **53 / 53 aprobadas** |
 | Escenarios de integración con física real | 3 / 3 aprobados |
 | Capturas visuales revisadas | 5 / 5 |
 | Defectos críticos abiertos | **0** |
@@ -145,7 +145,15 @@ Comando de reproducción:
 | T49 | `phase_4` responde a `4` | ✅ |
 | T50 | `pause` responde a `Esc` | ✅ |
 
-**Resultado:** `=== RESULTADO: 50/50 pruebas aprobadas ===`
+### 4.9 Menú principal
+
+| ID | Caso | Resultado |
+|---|---|---|
+| T51 | `MenuPrincipal.tscn` carga | ✅ |
+| T52 | El sector 4 aparece desbloqueado tras completar la campaña | ✅ |
+| T53 | `JUGAR` inicia el sector 1 | ✅ |
+
+**Resultado:** `=== RESULTADO: 53/53 pruebas aprobadas ===`
 
 ---
 
